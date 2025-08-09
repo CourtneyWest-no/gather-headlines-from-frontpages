@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Headlines • Timeline</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'dark-bg': '#0a0a0a',
+                        'dark-card': '#111111',
+                        'dark-border': '#262626',
+                        'vercel-blue': '#0070f3',
+                        'vercel-cyan': '#50e3c2',
+                        'vercel-orange': '#f5a623',
+                        'vercel-pink': '#f81ce5',
+                        'vercel-red': '#e00',
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #0070f3, #50e3c2, #f5a623);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .card-hover {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        .timeline-dot {
+            background: linear-gradient(135deg, #0070f3, #50e3c2);
+        }
+    </style>
+</head>
+<body class="bg-dark-bg text-white font-inter antialiased min-h-screen">
+    <div class="relative">
+        <!-- Background gradient -->
+        <div class="absolute inset-0 bg-gradient-to-br from-dark-bg via-gray-900 to-dark-bg opacity-50"></div>
+        
+        <!-- Content -->
+        <div class="relative z-10">
+            <!-- Header -->
+            <header class="border-b border-dark-border bg-dark-card/50 backdrop-blur-xl sticky top-0 z-50">
+                <div class="max-w-5xl mx-auto px-4 py-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h1 class="text-xl font-bold gradient-text">Headlines Timeline</h1>
+                            <p class="text-gray-400 text-xs">{{ headlines|length }} headlines • Newest to oldest</p>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <div class="flex items-center space-x-2 bg-dark-card px-3 py-1.5 rounded-full border border-dark-border">
+                                <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                                <span class="text-xs text-gray-300">Live</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main content -->
+            <main class="max-w-5xl mx-auto px-4 py-4">
+                {% if headlines %}
+                <div class="space-y-2">
+                    {% for headline in headlines %}
+                    <div class="bg-dark-card border border-dark-border rounded-lg p-3 card-hover">
+                        <div class="flex items-start justify-between space-x-3">
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center space-x-2 mb-1">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-vercel-blue/10 text-vercel-blue border border-vercel-blue/20">
+                                        {{ headline.source }}
+                                    </span>
+                                    <time class="text-xs text-gray-400" datetime="{{ headline.first_recorded }}">
+                                        {{ headline.first_recorded.strftime('%b %d, %Y %I:%M %p') }}
+                                    </time>
+                                </div>
+                                <h2 class="text-sm font-medium text-white leading-tight hover:text-gray-200 transition-colors truncate">
+                                    <a href="{{ headline.url }}" target="_blank" rel="noopener noreferrer" class="hover:underline">
+                                        {{ headline.title }}
+                                    </a>
+                                </h2>
+                            </div>
+                            <div class="flex-shrink-0">
+                                <a href="{{ headline.url }}" target="_blank" rel="noopener noreferrer">
+                                    <svg class="w-3 h-3 text-gray-400 hover:text-vercel-cyan transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                              d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <!-- Empty state -->
+                <div class="text-center py-20">
+                    <div class="max-w-md mx-auto">
+                        <div class="w-16 h-16 mx-auto mb-6 bg-dark-card rounded-full flex items-center justify-center">
+                            <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                      d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-300 mb-2">No headlines found</h3>
+                        <p class="text-gray-400">Run the scraper to gather headlines from news sources.</p>
+                    </div>
+                </div>
+                {% endif %}
+            </main>
+
+            <!-- Footer -->
+            <footer class="border-t border-dark-border mt-8">
+                <div class="max-w-5xl mx-auto px-4 py-4">
+                    <div class="flex items-center justify-between text-xs text-gray-400">
+                        <span>Headlines Timeline • FastAPI & Tailwind CSS</span>
+                        <span>Last updated: {{ headlines[0].first_recorded.strftime('%b %d, %Y') if headlines else 'Never' }}</span>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Auto-refresh every 5 minutes -->
+    <script>
+        setTimeout(() => {
+            location.reload();
+        }, 5 * 60 * 1000);
+    </script>
+</body>
+</html>
